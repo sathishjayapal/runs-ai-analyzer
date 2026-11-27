@@ -52,7 +52,8 @@ public class RunAnalysisServiceImpl implements RunAnalysisService {
             - Base your analysis only on the supplied running data and derived metrics.
             """;
 
-    private static final double KM_TO_MILES = 0.621371;
+    // runs-app stores and sends distance in miles (GarminCsvParser -> distanceMiles); it is used as-is.
+    // Converting it again (commit 297f89e) shrank every run to 62% and made every pace 1.6x too slow.
 
     private final AiProviderChain aiProviderChain;
     private final RagStorageService ragStorageService;
@@ -327,7 +328,7 @@ public class RunAnalysisServiceImpl implements RunAnalysisService {
             sb.append("  - Date: ").append(run.getActivityDate()).append('\n');
             sb.append("  - Name: ").append(run.getActivityName()).append('\n');
             sb.append("  - Distance: ")
-                    .append(String.format("%.2f", parseDouble(run.getDistance()) * KM_TO_MILES))
+                    .append(String.format("%.2f", parseDouble(run.getDistance())))
                     .append(" mi\n");
             sb.append("  - Duration: ").append(run.getElapsedTime()).append('\n');
             if (run.getMaxHeartRate() != null) {
@@ -363,7 +364,7 @@ public class RunAnalysisServiceImpl implements RunAnalysisService {
     }
 
     private PerformanceMetrics calculateMetrics(List<GarminRunDataDTO> runs) {
-        double totalDistance = runs.stream()
+        double totalDistanceMiles = runs.stream()
                 .mapToDouble(r -> parseDouble(r.getDistance()))
                 .sum();
 
@@ -371,7 +372,6 @@ public class RunAnalysisServiceImpl implements RunAnalysisService {
                 .mapToLong(r -> parseTimeToSeconds(r.getElapsedTime()))
                 .sum();
 
-        double totalDistanceMiles = totalDistance * KM_TO_MILES;
         Double avgPaceMinPerMile = totalDistanceMiles > 0 ? (totalSeconds / 60.0) / totalDistanceMiles : null;
 
         Integer avgHr = runs.stream()

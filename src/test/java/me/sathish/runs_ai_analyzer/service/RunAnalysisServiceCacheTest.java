@@ -150,13 +150,13 @@ class RunAnalysisServiceCacheTest {
                 .build();
     }
 
-    private static GarminRunDataDTO run(String activityId, String date, String distanceKm) {
+    private static GarminRunDataDTO run(String activityId, String date, String distanceMiles) {
         return GarminRunDataDTO.builder()
                 .activityId(activityId)
                 .activityDate(date)
                 .activityType("running")
                 .activityName("Run " + activityId)
-                .distance(distanceKm)
+                .distance(distanceMiles)
                 .elapsedTime("00:45:00")
                 .maxHeartRate("160")
                 .calories("500")
