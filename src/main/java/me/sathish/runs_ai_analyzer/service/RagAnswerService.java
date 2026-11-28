@@ -2,6 +2,7 @@ package me.sathish.runs_ai_analyzer.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import me.sathish.runs_ai_analyzer.dto.RagAnswerResponse;
 import me.sathish.runs_ai_analyzer.entity.RunAnalysisDocument;
 import me.sathish.runs_ai_analyzer.service.ai.AiProviderChain;
@@ -49,6 +50,8 @@ public class RagAnswerService {
             their own recent run analyses and journal notes.
 
             How to answer:
+            - If "About the runner" is given, it outranks everything else, including advice in the stored \
+            analyses: never recommend anything it rules out.
             - Start with a direct answer to the question in two or three sentences.
             - Then give "**Next steps**": three to five concrete actions for the coming week \
             (distances or effort, easy versus hard days, rest, what to watch), based on the data.
@@ -82,6 +85,14 @@ public class RagAnswerService {
      * abandoned one keeps running), so a request that arrives meanwhile is told to wait.
      */
     private final Semaphore inFlight = new Semaphore(1);
+
+    /** Same setting as the run analysis, so both coaches follow one description of the runner. */
+    @Value("${analysis.athlete-profile:}")
+    private String athleteProfile = "";
+
+    void setAthleteProfile(String athleteProfile) {
+        this.athleteProfile = athleteProfile;
+    }
 
     public RagAnswerResponse answer(String question, Integer topK) {
         if (!inFlight.tryAcquire()) {
@@ -211,7 +222,11 @@ public class RagAnswerService {
     }
 
     private PromptContent buildUserPrompt(String question, List<ContextItem> items) {
-        StringBuilder prompt = new StringBuilder("Runner's question:\n")
+        StringBuilder prompt = new StringBuilder();
+        if (athleteProfile != null && !athleteProfile.isBlank()) {
+            prompt.append("About the runner:\n").append(athleteProfile.strip()).append("\n\n");
+        }
+        prompt.append("Runner's question:\n")
                 .append(question.strip())
                 .append("\n\nData from the runner's own history (most recent analyses first):\n");
         List<String> included = new ArrayList<>();

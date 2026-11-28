@@ -52,6 +52,23 @@ class RagAnswerServiceTest {
     }
 
     @Test
+    void runnerProfileGoesFirstAndOutranksStoredAdvice() {
+        RunAnalysisDocument recent = analysis(UUID.randomUUID(), "Add interval training and hill repeats", "2026-10-18 to 2026-11-26");
+        when(ragStorageService.getRecentAnalyses(RagAnswerService.RECENT_ANALYSES)).thenReturn(List.of(recent));
+        when(ragStorageService.searchSimilarAnalyses(QUESTION, RagAnswerService.DEFAULT_TOP_K)).thenReturn(List.of());
+        when(aiProviderChain.callWithDetails(anyString(), anyString())).thenReturn(answer("Easy week."));
+        service.setAthleteProfile("Cannot do tempo, interval, hill-repeat or other speed work.");
+
+        service.answer(QUESTION, null);
+
+        org.mockito.ArgumentCaptor<String> system = org.mockito.ArgumentCaptor.forClass(String.class);
+        org.mockito.ArgumentCaptor<String> user = org.mockito.ArgumentCaptor.forClass(String.class);
+        org.mockito.Mockito.verify(aiProviderChain).callWithDetails(system.capture(), user.capture());
+        assertThat(system.getValue()).contains("it outranks everything else, including advice in the stored");
+        assertThat(user.getValue()).startsWith("About the runner:\nCannot do tempo, interval, hill-repeat or other speed work.\n\nRunner's question:");
+    }
+
+    @Test
     void sendsRecentAnalysisAndSimilarHitsToTheLlmAndReturnsItsAnswer() {
         RunAnalysisDocument recent = analysis(UUID.randomUUID(), "Easy week with one long run", "2026-10-07 to 2026-10-14");
         RunAnalysisDocument similar = analysis(UUID.randomUUID(), "Earlier hill block", "2026-09-20 to 2026-09-27");
