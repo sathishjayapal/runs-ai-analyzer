@@ -134,7 +134,9 @@ public class RagStorageServiceImpl implements RagStorageService {
                 .toList();
         if (!activityDates.isEmpty()) {
             metadata.put("activityDates", activityDates);
-            metadata.put("dateRange", activityDates.getFirst() + " to " + activityDates.getLast());
+            // Runs arrive newest first; ISO dates sort as text, so label the range oldest to newest.
+            List<String> days = activityDates.stream().map(d -> d.length() >= 10 ? d.substring(0, 10) : d).sorted().toList();
+            metadata.put("dateRange", days.getFirst() + " to " + days.getLast());
         }
 
         return metadata;

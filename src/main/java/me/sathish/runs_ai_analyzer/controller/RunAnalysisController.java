@@ -90,7 +90,7 @@ public class RunAnalysisController {
             @Valid @RequestBody RunAnalysisRequest request) {
         AnalysisJob job = analysisJobService.createJob();
         log.info("Accepted async analysis job={} for {} run(s)", job.getId(), request.getRuns().size());
-        analysisJobService.runAnalysisAsync(job.getId(), request.getRuns(), request.isForceRefresh());
+        analysisJobService.runAnalysisAsync(job.getId(), request.getRuns(), request.getCrossTrainingOrEmpty(), request.isForceRefresh());
         return ResponseEntity.accepted().body(Map.of(
                 "jobId", job.getId(),
                 "status", job.getStatus(),

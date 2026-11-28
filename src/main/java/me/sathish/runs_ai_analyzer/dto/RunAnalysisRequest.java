@@ -26,6 +26,18 @@ public class RunAnalysisRequest {
     @Builder.Default
     private Boolean forceRefresh = false;
 
+    /**
+     * Optional: the non-run activities (strength, elliptical, cycling...) from the same window as {@link #runs}.
+     * They are not analyzed as runs; the prompt lists them so the model knows what the runner already does
+     * instead of recommending it as something new. Not validated: it is context only, and one odd session
+     * must not fail the whole analysis with a 400.
+     */
+    private List<GarminRunDataDTO> crossTraining;
+
+    public List<GarminRunDataDTO> getCrossTrainingOrEmpty() {
+        return crossTraining == null ? List.of() : crossTraining;
+    }
+
     public boolean isForceRefresh() {
         return forceRefresh != null && forceRefresh;
     }

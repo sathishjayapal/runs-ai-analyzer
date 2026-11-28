@@ -23,4 +23,9 @@ public interface RunJournalEntryRepository extends JpaRepository<RunJournalEntry
      * Recent entries for a list view.
      */
     List<RunJournalEntry> findTop20ByOrderByEntryDateDesc();
+
+    /**
+     * Entries written during an analysis window, oldest first, for the analysis prompt.
+     */
+    List<RunJournalEntry> findByEntryDateBetweenOrderByEntryDateAsc(java.time.LocalDate from, java.time.LocalDate to);
 }

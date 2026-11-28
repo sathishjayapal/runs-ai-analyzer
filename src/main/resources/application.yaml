@@ -34,6 +34,12 @@ ai:
       daily-call-cap: ${OPENROUTER_DAILY_CALL_CAP:200}
       max-tokens: ${OPENROUTER_MAX_TOKENS:1200}
 
+# What the analysis coach must know about the runner before advising. Goes into every analysis prompt
+# as "About the runner" and outranks general training advice. Override with the ANALYSIS_ATHLETE_PROFILE
+# stack variable; empty = no section.
+analysis:
+  athlete-profile: ${ANALYSIS_ATHLETE_PROFILE:Cannot do tempo, interval, hill-repeat or other speed work. Recommend easy-effort running only.}
+
 # Note: Most configuration is loaded from Spring Cloud Config Server.
 # Flyway is configured here (not config server) because Spring Boot 4.x evaluates
 # @ConditionalOnProperty for FlywayAutoConfiguration before bootstrap properties

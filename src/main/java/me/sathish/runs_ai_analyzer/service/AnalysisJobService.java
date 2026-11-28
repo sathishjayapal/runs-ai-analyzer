@@ -41,6 +41,18 @@ public class AnalysisJobService {
      */
     @Async
     public void runAnalysisAsync(UUID jobId, List<GarminRunDataDTO> runs, boolean forceRefresh) {
+        runJob(jobId, runs, List.of(), forceRefresh);
+    }
+
+    /** As above, with the cross-training from the same window passed through to the prompt. */
+    @Async
+    public void runAnalysisAsync(UUID jobId, List<GarminRunDataDTO> runs, List<GarminRunDataDTO> crossTraining,
+                                 boolean forceRefresh) {
+        runJob(jobId, runs, crossTraining, forceRefresh);
+    }
+
+    private void runJob(UUID jobId, List<GarminRunDataDTO> runs, List<GarminRunDataDTO> crossTraining,
+                        boolean forceRefresh) {
         log.info("Starting async analysis for jobId={}", jobId);
 
         AnalysisJob job = jobRepository.findById(jobId)
@@ -51,7 +63,9 @@ public class AnalysisJobService {
         jobRepository.save(job);
 
         try {
-            RunAnalysisResponse result = runAnalysisService.analyzeRuns(runs, forceRefresh);
+            RunAnalysisResponse result = crossTraining == null || crossTraining.isEmpty()
+                    ? runAnalysisService.analyzeRuns(runs, forceRefresh)
+                    : runAnalysisService.analyzeRuns(runs, crossTraining, forceRefresh);
 
             job.setStatus(AnalysisJob.Status.DONE);
             job.setResult(result);

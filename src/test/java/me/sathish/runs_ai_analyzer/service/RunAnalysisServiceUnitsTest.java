@@ -48,7 +48,7 @@ class RunAnalysisServiceUnitsTest {
 
     @BeforeEach
     void setUp() {
-        service = new RunAnalysisServiceImpl(aiProviderChain, ragStorageService, new ObjectMapper(), eventPublisher);
+        service = new RunAnalysisServiceImpl(aiProviderChain, ragStorageService, new ObjectMapper(), eventPublisher, null);
         when(aiProviderChain.call(anyString(), anyString())).thenReturn(AI_JSON);
         when(ragStorageService.storeAnalysis(anyList(), any(), anyString(), anyString()))
                 .thenReturn(RunAnalysisDocument.builder().documentId(UUID.randomUUID()).build());
@@ -67,8 +67,8 @@ class RunAnalysisServiceUnitsTest {
         ArgumentCaptor<String> userPrompt = ArgumentCaptor.forClass(String.class);
         verify(aiProviderChain).call(anyString(), userPrompt.capture());
         assertThat(userPrompt.getValue())
-                .contains("- Distance: 5.00 mi")
-                .contains("- Distance: 13.10 mi")
+                .contains("· 5.00 mi ·")
+                .contains("· 13.10 mi ·")
                 .contains("- Total distance: 18.10 mi")
                 .doesNotContain("3.11 mi");
     }

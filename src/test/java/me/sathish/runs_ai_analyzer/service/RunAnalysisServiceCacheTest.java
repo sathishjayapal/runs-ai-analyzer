@@ -52,7 +52,7 @@ class RunAnalysisServiceCacheTest {
 
     @BeforeEach
     void setUp() {
-        service = new RunAnalysisServiceImpl(aiProviderChain, ragStorageService, new ObjectMapper(), eventPublisher);
+        service = new RunAnalysisServiceImpl(aiProviderChain, ragStorageService, new ObjectMapper(), eventPublisher, null);
     }
 
     @Test
